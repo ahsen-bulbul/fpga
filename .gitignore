@@ -1,0 +1,11 @@
+*.vcd
+test
+kapilar
+mux
+sayac
+makine
+alarm
+kontroller
+sistem
+*.md
+*.sv
