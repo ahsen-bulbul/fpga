@@ -12,7 +12,7 @@ module is_guvenligi(
     input clk, reset,
     input sigara, yasak_bolge, dusen_insan,
     output reg warning, critical,
-    output reg [1:0] new_events
+    output reg [1:0] new_events   // toplam değil: bu clock'ta başlayan yeni olay sayısı (0-3)
 );
     reg onceki_sig, onceki_yas, onceki_dus;
 
