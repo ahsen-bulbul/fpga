@@ -1,4 +1,4 @@
-module tb;
+module makine_izleme_tb;   
     reg clk = 0,reset=1;
     reg sicaklik=0,titresim=0,motor_ariza=0;//degerleri biz veriyoruz o yuzden reg
     wire warning,critical;
@@ -10,7 +10,7 @@ module tb;
     always #5 clk = ~clk;      // clock 5'te bir tersine döner
     initial begin
         $dumpfile("makine.vcd");
-        $dumpvars(0, tb);
+        $dumpvars(0, makine_izleme_tb);
         $monitor("t=%0t reset=%b sicaklik=%b titresim=%b motor_ariza=%b warning=%b critical=%b new_events=%b", $time, reset, sicaklik, titresim, motor_ariza, warning, critical, new_events);
         #12 reset = 0;
         #10 sicaklik = 1;                  // t=22
@@ -19,7 +19,13 @@ module tb;
         #10 titresim=1;                    // t=52: titreşim de başlasın
         #10 motor_ariza = 0; titresim = 0; // t=62
         #10 sicaklik = 1; titresim = 1; motor_ariza = 1;         // t=72
-        #20 $finish;       // t=92
+        #20 sicaklik = 0; titresim = 0; motor_ariza = 0;  // t=92:  hepsi pasif
+        #10 titresim = 1;       // t=102: yalnızca titreşim
+        #20 titresim = 0;       // t=122
+        #10 motor_ariza = 1;    // t=132: arıza başladı
+        #20 reset = 1;          // t=152: olay sürerken reset
+        #20 reset = 0;          // t=172: arıza hâlâ sürüyor
+        #20 $finish;
     end
 endmodule
         
