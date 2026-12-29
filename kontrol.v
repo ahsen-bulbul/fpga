@@ -7,7 +7,7 @@ module kontrol(
     input m_warning, m_critical,   // makine izlemeden
     output reg [1:0] durum
 );
-    // alarm_sayac modülü de aynı kodları kullanır
+    // alarm modülü de aynı kodları kullanır
     localparam NORMAL = 2'b00, WARNING = 2'b01, CRITICAL = 2'b10;
 
     // karar her clock kenarında yenilenir
