@@ -1,3 +1,14 @@
+// ÇIKIŞ TABLOSU
+// durum | anlamı        | yesil sari kirmizi buzzer
+//  00   | NORMAL        |   1    0     0      0
+//  01   | WARNING       |   0    1     0      0
+//  10   | CRITICAL      |   0    0     1      1
+//  11   | GEÇERSİZ      |   0    1     1      1
+//
+// Geçersiz durumda sarı ve kırmızı birlikte yanar. Normal çalışmada ikisi hiç
+// birlikte yanmadığı için sistem hatası olduğu anlaşılır. Hepsi sönük olsaydı
+// cihaz kapalı sanılabilirdi. Buzzer dikkat çekmek için açıktır.
+
 module alarm(
     input [1:0] durum,
     output reg yesil, sari, kirmizi, buzzer

@@ -1,3 +1,6 @@
+// Reset, sensörlerin önceki hallerini de siler. Reset kalktığında bir olay
+// hâlâ sürüyorsa yeni başlamış sayılır ve new_events yeniden 1 olur.
+// Sayaç da sıfırlandığı için süren olayın 1 olarak sayılması istenen davranıştır
 module makine_izleme(
     input clk, reset,
     input sicaklik, titresim, motor_ariza,
