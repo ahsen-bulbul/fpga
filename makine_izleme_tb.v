@@ -24,6 +24,9 @@ module makine_izleme_tb;
         #20 titresim = 0;       // t=122
         #10 motor_ariza = 1;    // t=132: arıza başladı
         #20 reset = 1;          // t=152: olay sürerken reset
+        // Reset, onceki_mot'u da siler. Arıza hâlâ sürdüğü için modül onu
+        // yeni başlamış sayar ve new_events yeniden 1 olur. Sayaç da sıfırlandığından
+        // süren arızanın 1 olarak sayılması istenen davranıştır.
         #20 reset = 0;          // t=172: arıza hâlâ sürüyor
         #20 $finish;
     end

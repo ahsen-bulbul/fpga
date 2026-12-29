@@ -8,7 +8,7 @@ module alarm(
             2'b00: yesil = 1;
             2'b01: sari = 1;
             2'b10: begin kirmizi=1; buzzer=1; end
-            default: ;
+            default: begin sari = 1; kirmizi = 1; buzzer = 1; end 
         endcase
     end
 
