@@ -32,6 +32,14 @@ module tb;
         bekle(0, 0, 0);                        // reset
         reset = 0;           bekle(0, 0, 0);   // olay yok
 
+        // tek başına yasak bölge: CRITICAL
+        yasak_bolge = 1;     bekle(0, 1, 1);
+        yasak_bolge = 0;     bekle(0, 0, 0);
+
+        // tek başına düşen insan: CRITICAL
+        dusen_insan = 1;     bekle(0, 1, 1);
+        dusen_insan = 0;     bekle(0, 0, 0);
+
         // 1) üç olay aynı anda başlıyor: 3
         sigara = 1; yasak_bolge = 1; dusen_insan = 1;
         bekle(1, 1, 3);
