@@ -12,6 +12,28 @@ module sistem_tb;
         .yesil(yesil), .sari(sari), .kirmizi(kirmizi),
         .buzzer(buzzer), .sayac(sayac));
 
+    integer hata = 0;
+
+    // denetçi: LED'leri, buzzer'ı ve sayacı beklenenle karşılaştırır
+    task kontrol_et(input [3:0] bek_cikis, input [7:0] bek_sayac);
+        if ({yesil, sari, kirmizi, buzzer} !== bek_cikis || sayac !== bek_sayac) begin
+            hata = hata + 1;
+            $display("   HATA t=%0t: Y,S,K,buz=%b sayac=%0d | beklenen %b sayac=%0d",
+                     $time, {yesil, sari, kirmizi, buzzer}, sayac, bek_cikis, bek_sayac);
+        end
+    endtask
+
+    // 80 birim (8 clock) bekleyip denetler
+    task bekle(input [3:0] bek_cikis, input [7:0] bek_sayac);
+        begin
+            #80;
+            kontrol_et(bek_cikis, bek_sayac);
+        end
+    endtask
+
+    // çıkış desenleri: {yesil, sari, kirmizi, buzzer}
+    localparam YESIL = 4'b1000, SARI = 4'b0100, KIRMIZI = 4'b0011;
+
     always #5 clk = ~clk;
 
     initial begin
@@ -22,35 +44,43 @@ module sistem_tb;
         #12 reset = 0;
 
         // 1) altı giriş tek tek
-        #10 sigara = 1;        // t=22   -> sarı
-        #80 sigara = 0;
-        #80 yasak_bolge = 1;   // t=182  -> kırmızı
-        #80 yasak_bolge = 0;
-        #80 dusen_insan = 1;   // t=342  -> kırmızı
-        #80 dusen_insan = 0;
-        #80 sicaklik = 1;      // t=502  -> sarı
-        #80 sicaklik = 0;
-        #80 titresim = 1;      // t=662  -> sarı
-        #80 titresim = 0;
-        #80 motor_ariza = 1;   // t=822  -> kırmızı
-        #80 motor_ariza = 0;
+        #10 sigara = 1;        // t=22
+        #44 kontrol_et(YESIL, 0);   // 5 clock sonra henüz değişmemeli
+        #10 kontrol_et(SARI, 1);    // 6. clock'ta sarı ve sayaç 1
+        #26 sigara = 0;
+        bekle(YESIL, 1);   yasak_bolge = 1;   // t=182
+        bekle(KIRMIZI, 2); yasak_bolge = 0;
+        bekle(YESIL, 2);   dusen_insan = 1;   // t=342
+        bekle(KIRMIZI, 3); dusen_insan = 0;
+        bekle(YESIL, 3);   sicaklik = 1;      // t=502
+        bekle(SARI, 4);    sicaklik = 0;
+        bekle(YESIL, 4);   titresim = 1;      // t=662
+        bekle(SARI, 5);    titresim = 0;
+        bekle(YESIL, 5);   motor_ariza = 1;   // t=822
+        bekle(KIRMIZI, 6); motor_ariza = 0;
 
         // 2) uyarı + kritik birlikte, sonra yalnızca kritik biter
-        #80 sicaklik = 1; motor_ariza = 1;   // t=982  -> kırmızı
-        #80 motor_ariza = 0;                 // t=1062 -> sarı
-        #80 sicaklik = 0;                    // t=1142 -> yeşil
+        bekle(YESIL, 6);   sicaklik = 1; motor_ariza = 1;   // t=982
+        bekle(KIRMIZI, 8); motor_ariza = 0;                 // t=1062
+        bekle(SARI, 8);    sicaklik = 0;                    // t=1142
 
         // 3) altı olay aynı anda: sayaç 6 artmalı
-        #80 sigara = 1; yasak_bolge = 1; dusen_insan = 1;      // t=1222
-            sicaklik = 1; titresim = 1; motor_ariza = 1;
-        #80 sigara = 0; yasak_bolge = 0; dusen_insan = 0;      // t=1302
-            sicaklik = 0; titresim = 0; motor_ariza = 0;
+        bekle(YESIL, 8);
+        sigara = 1; yasak_bolge = 1; dusen_insan = 1;      // t=1222
+        sicaklik = 1; titresim = 1; motor_ariza = 1;
+        bekle(KIRMIZI, 14);
+        sigara = 0; yasak_bolge = 0; dusen_insan = 0;      // t=1302
+        sicaklik = 0; titresim = 0; motor_ariza = 0;
 
         // 4) olay sürerken reset
-        #80 motor_ariza = 1;   // t=1382 -> kırmızı
-        #80 reset = 1;         // t=1462 -> yeşil, sayaç 0
-        #80 reset = 0;         // t=1542 -> arıza sürüyor, yeniden kırmızı
-        #80 motor_ariza = 0;   // t=1622 -> yeşil
-        #80 $finish;
+        bekle(YESIL, 14);   motor_ariza = 1;   // t=1382
+        bekle(KIRMIZI, 15); reset = 1;         // t=1462
+        bekle(YESIL, 0);    reset = 0;         // t=1542 -> arıza sürüyor
+        bekle(KIRMIZI, 1);  motor_ariza = 0;   // t=1622
+        bekle(YESIL, 1);
+
+        if (hata == 0) $display("TUM TESTLER GECTI");
+        else           $display("%0d HATA VAR", hata);
+        $finish;
     end
 endmodule
